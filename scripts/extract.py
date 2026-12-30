@@ -177,6 +177,15 @@ def extract_epub(file_path: str) -> dict:
     }
 
 
+def _has_word(text: str, words: tuple[str, ...]) -> bool:
+    """Match any of words as a whole word, not as a substring.
+
+    Substring matching made plain English text read as German ("under" has
+    "der"), Portuguese ("most" has "os") or Italian ("decision" has "il").
+    """
+    return any(re.search(rf"\b{re.escape(word)}\b", text) for word in words)
+
+
 def detect_language(sample: str) -> str:
     """Simple language detection based on character ranges."""
     if not sample:
@@ -208,23 +217,23 @@ def detect_language(sample: str) -> str:
 
     # European language heuristics
     lower = sample.lower()
-    if any(w in lower for w in ['der', 'die', 'das', 'und', 'ist', 'ein']):
+    if _has_word(lower, ("der", "die", "das", "und", "ist", "ein")):
         return "de"
-    if any(w in lower for w in ['les', 'des', 'une', 'est', 'dans', 'pour']):
+    if _has_word(lower, ("les", "des", "une", "est", "dans", "pour")):
         return "fr"
-    if any(w in lower for w in ['los', 'las', 'una', 'que', 'por', 'con']):
+    if _has_word(lower, ("los", "las", "una", "que", "por", "con")):
         return "es"
-    if any(w in lower for w in ['os', 'das', 'uma', 'que', 'não', 'para']):
+    if _has_word(lower, ("os", "das", "uma", "que", "não", "para")):
         return "pt"
-    if any(w in lower for w in ['och', 'det', 'att', 'för', 'som', 'med']):
+    if _has_word(lower, ("och", "det", "att", "för", "som", "med")):
         return "sv"
-    if any(w in lower for w in ['de', 'het', 'een', 'van', 'dat', 'niet']):
+    if _has_word(lower, ("de", "het", "een", "van", "dat", "niet")):
         return "nl"
-    if any(w in lower for w in ['nie', 'jest', 'się', 'na', 'do', 'jak']):
+    if _has_word(lower, ("nie", "jest", "się", "na", "do", "jak")):
         return "pl"
-    if any(w in lower for w in ['il', 'la', 'che', 'non', 'per', 'sono']):
+    if _has_word(lower, ("il", "la", "che", "non", "per", "sono")):
         return "it"
-    if any(w in lower for w in ['bir', 've', 'bu', 'için', 'ile', 'olan']):
+    if _has_word(lower, ("bir", "ve", "bu", "için", "ile", "olan")):
         return "tr"
     if any(w in lower for w in ['です', 'ます', 'した', 'して', 'ある', 'いない']):
         return "ja"
